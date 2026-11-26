@@ -4,6 +4,18 @@
 1 Roadside            35     82.0
 2 Urban Background    18     15.0
 
+	Shapiro-Wilk normality test
+
+data:  site_means$mean_no2[site_means$site_type == "Roadside"]
+W = 0.77598, p-value = 7.138e-06
+
+
+	Shapiro-Wilk normality test
+
+data:  site_means$mean_no2[site_means$site_type == "Urban Background"]
+W = 0.88022, p-value = 0.02632
+
+
 	Wilcoxon rank sum exact test
 
 data:  mean_no2 by site_type

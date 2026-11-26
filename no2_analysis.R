@@ -260,13 +260,15 @@ t_checks <- site_means %>% group_by(site_type) %>%
 print(t_checks)
 
 # Normality of site means in each group (background has fewer than 30 sites)
-print(shapiro.test(site_means$mean_no2[site_means$site_type == "Roadside"]))
-print(shapiro.test(site_means$mean_no2[site_means$site_type == "Urban Background"]))
+sw_road <- shapiro.test(site_means$mean_no2[site_means$site_type == "Roadside"])
+sw_bg   <- shapiro.test(site_means$mean_no2[site_means$site_type == "Urban Background"])
+print(sw_road); print(sw_bg)
+
 
 # Non-parametric check, since normality is rejected
 w_res <- wilcox.test(mean_no2 ~ site_type, data = site_means)
 print(w_res)
-capture.output(t_checks, w_res, file = "outputs/t_test_checks.txt")
+capture.output(t_checks, sw_road, sw_bg, w_res, file = "outputs/t_test_checks.txt")
 
 # Model: linear mixed model of site-level means
 # One row per site x year x time band x day type, so hours are not treated as independent
