@@ -91,12 +91,24 @@ coverage <- no2 %>%
   summarise(capture = mean(!is.na(value)), .groups = "drop")
 
 # Save Coverage Heatmap
-p_cov <- ggplot(coverage, aes(factor(year), site_code, fill = capture)) +
+coverage <- coverage %>%
+  mutate(status = case_when(capture < CAPTURE_MIN ~ "Excluded (<75%)",
+                            capture < 0.90 ~ "Kept (75\u201390%)",
+                            TRUE ~ "Kept (\u226590%)"),
+         status = factor(status, levels = c("Excluded (<75%)", "Kept (75\u201390%)", "Kept (\u226590%)")))
+
+p_cov <- ggplot(coverage, aes(factor(year), site_code, fill = status)) +
   geom_tile(colour = "white") +
+  geom_text(aes(label = round(capture * 100),
+                colour = status == "Kept (\u226590%)"), size = 2.3, show.legend = FALSE) +
+  scale_colour_manual(values = c(`TRUE` = "white", `FALSE` = "grey20")) +
   facet_grid(site_type ~ ., scales = "free_y", space = "free_y") +
-  scale_fill_viridis_c(labels = scales::percent, limits = c(0, 1)) +
+  scale_fill_manual(values = c("Excluded (<75%)" = "grey85",
+                               "Kept (75\u201390%)" = "#a1d99b",
+                               "Kept (\u226590%)" = "#31a354")) +
   labs(title = "NO\u2082 Data Capture by Site and Year",
-       x = "Year", y = "Site", fill = "Valid Hours") +
+       subtitle = "Numbers show % of hours with a valid reading; site-years below 75% were excluded",
+       x = "Year", y = "Site", fill = NULL) +
   theme_minimal(base_size = 9)
 ggsave("outputs/fig_coverage.png", p_cov, width = 8, height = 9, dpi = 300)
 
