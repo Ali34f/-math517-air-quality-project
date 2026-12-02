@@ -182,13 +182,16 @@ diff_profile <- hour_profile %>%
 p_diff <- ggplot(diff_profile, aes(hour, diff, colour = daytype)) +
   geom_line(linewidth = 1) +
   geom_point() +
+  scale_x_continuous(breaks = 0:23) +
+  scale_colour_manual(values = c(Weekday = "grey25", Weekend = "#E69F00")) +
   labs(
     title = "Roadside Excess over Urban Background by Hour",
     x = "Hour of Day",
     y = expression(Roadside - Background~(mu*g/m^3)),
     colour = "Day Type"
   ) +
-  theme_minimal()
+  theme_minimal() +
+  theme(panel.grid.minor.x = element_blank())
 ggsave("outputs/fig_difference.png", p_diff, width = 8, height = 5, dpi = 300)
 
 # Plot 3: Hour x Day-of-Week Heatmap (Monday at top)
